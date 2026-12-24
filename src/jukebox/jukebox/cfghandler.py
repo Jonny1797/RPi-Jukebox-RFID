@@ -319,7 +319,9 @@ def load_yaml(cfg: ConfigHandler, filename: str) -> None:
     with cfg:
         cfg.loaded_from = filename
         with open(filename) as stream:
-            cfg.config_dict(yaml.load(stream))
+            data = yaml.load(stream)
+        # An empty file (or one with only comments) is parsed as None: treat it as empty configuration
+        cfg.config_dict({} if data is None else data)
 
 
 def write_yaml(cfg: ConfigHandler, filename: str, only_if_changed: bool = False, *args, **kwargs) -> None:

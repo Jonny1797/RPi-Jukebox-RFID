@@ -1,5 +1,6 @@
 import sys
 import os
+import pytest
 # In case this is run locally from
 sys.path.append(os.path.abspath('../../src/jukebox'))
 
@@ -90,6 +91,25 @@ def test_ordereddict_mutable():
     v = cfg.get('l1')
     v.setdefault('key2', 'anew2')
     assert 'anew2' == cfg.getn('l1', 'key2')
+
+
+@pytest.mark.parametrize('content', ['', '# only a comment\n', '{}\n'])
+def test_load_empty_file_gives_usable_empty_config(tmp_path, content):
+    filename = tmp_path / 'empty.yaml'
+    filename.write_text(content)
+    cfg = cfghandler.ConfigHandler('test_load_empty_file')
+
+    cfg.load(str(filename))
+
+    assert list(cfg.keys()) == []
+    assert cfg.get('902783456', default=None) is None
+    assert not cfg.is_modified()
+
+    # New entries can be added and survive a save / load cycle
+    cfg['902783456'] = {'alias': 'shutdown'}
+    cfg.save()
+    cfg.load(str(filename))
+    assert cfg['902783456'] == {'alias': 'shutdown'}
 
 
 if __name__ == '__main__':
