@@ -180,7 +180,8 @@ class PulseMonitor(threading.Thread):
         _lock_module.acquire()
         try:
             self._keep_running = False
-            while not self.listen_done.is_set():
+            # If an event arrives right now, the thread handles it and ends without setting listen_done
+            while self.is_alive() and not self.listen_done.is_set():
                 self._pulse_inst.event_listen_stop()
                 time.sleep(0.01)
             self.listen_done.clear()
