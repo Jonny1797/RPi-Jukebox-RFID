@@ -17,7 +17,6 @@ PATHS = ['shared/settings',
          'shared/audiofolders']
 
 IDLE_SHUTDOWN_TIMER_MIN_TIMEOUT_SECONDS = 60
-EXTEND_IDLE_TIMEOUT = 60
 IDLE_CHECK_INTERVAL = 10
 
 
@@ -130,22 +129,18 @@ class IdleShutdown():
     files_num_entries: int = 0
     files_latest_mtime: float = 0
 
-    def __init__(self) -> None:
+    # The parameters iterations and iteration are passed by GenericMultiTimerClass
+    def __init__(self, iterations: int = 1) -> None:
         self.base_path = os.path.join(os.path.dirname(__file__), '..', '..', '..', '..')
 
-    def __call__(self):
+    def __call__(self, iteration: int = 0):
         logger.debug('Last checks before shutting down')
         if self._has_active_ssh_sessions():
+            # This timer ends here. The idle check starts it again with the full timeout, if the box is still idle
             logger.debug('Active SSH sessions found, will not shutdown now')
-            plugin.call_ignore_errors('timers', 'private_timer_idle_shutdown', 'set_timeout', args=[int(EXTEND_IDLE_TIMEOUT)])
             return
         # if self._has_changed_files():
         #     logger.debug('Changes files found, will not shutdown now')
-        #     plugin.call_ignore_errors(
-        #         'timers',
-        #         'private_timer_idle_shutdown',
-        #         'set_timeout',
-        #         args=[int(EXTEND_IDLE_TIMEOUT)])
         #     return
 
         logger.info('No activity, shutting down')
