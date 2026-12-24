@@ -180,7 +180,8 @@ def build_output_device(name: str, config: Dict):
 
 
 def _build_all_output_devices():
-    for name, config in cfg_gpio.getn('output_devices', default={}).items():
+    # A section without entries is loaded as None
+    for name, config in (cfg_gpio.getn('output_devices', default=None) or {}).items():
         try:
             build_output_device(name, config)
         except Exception as e:
@@ -220,7 +221,8 @@ def build_input_device(name: str, config):
 
 
 def _build_all_input_devices():
-    for name, config in cfg_gpio.getn('input_devices', default={}).items():
+    # A section without entries is loaded as None
+    for name, config in (cfg_gpio.getn('input_devices', default=None) or {}).items():
         try:
             build_input_device(name, config)
         except Exception as e:
