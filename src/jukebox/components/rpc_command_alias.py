@@ -18,6 +18,12 @@ cmd_alias_definitions = {
         'package': 'player',
         'plugin': 'ctrl',
         'method': 'play_card'},
+    'play_card_random': {
+        'title': 'Play music folder in random order triggered by card swipe',
+        'note': "Same as play_card, but with shuffle enabled",
+        'package': 'player',
+        'plugin': 'ctrl',
+        'method': 'play_card_random'},
     'play_album': {
         'title': 'Play Album triggered by card swipe',
         'note': "This function plays the content of a given album",

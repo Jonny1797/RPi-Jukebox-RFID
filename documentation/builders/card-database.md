@@ -7,7 +7,7 @@ placed) on the reader. Every RPC callable function can be called. See
 [RPC Commands](rpc-commands.md) for an introduction.
 
 The card database is stored in `shared\settings\cards.yaml`. Here are
-some examples for RPC command assignments to cards \'0001\' to \'0003\'
+some examples for RPC command assignments to cards \'0001\' to \'0004\'
 using the alias option:
 
 > [!IMPORTANT]
@@ -30,6 +30,10 @@ using the alias option:
     alias: play_card
     kwargs:
         folder: path/to/folder
+'0004':
+    # Same as '0002', but the folder is played in random order
+    alias: play_card_random
+    args: [path/to/folder]
 ```
 
 > [!NOTE]

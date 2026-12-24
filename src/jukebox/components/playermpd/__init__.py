@@ -545,9 +545,24 @@ class PlayerMPD:
         Checks for second (or multiple) trigger of the same folder and calls first swipe / second swipe action
         accordingly.
 
+        The first swipe disables shuffle, so the folder is played in order. See :func:`play_card_random` for random order.
+
         :param folder: Folder path relative to music library path
         :param recursive: Add folder recursively
         """
+        self._play_card(folder, recursive, random=False)
+
+    @plugs.tag
+    def play_card_random(self, folder: str, recursive: bool = False):
+        """
+        Same as :func:`play_card`, but the first swipe enables shuffle, so the folder is played in random order
+
+        :param folder: Folder path relative to music library path
+        :param recursive: Add folder recursively
+        """
+        self._play_card(folder, recursive, random=True)
+
+    def _play_card(self, folder: str, recursive: bool, random: bool):
         # Developers notes:
         #
         #     * 2nd swipe trigger may also happen, if playlist has already stopped playing
@@ -575,6 +590,7 @@ class PlayerMPD:
             # run callbacks before play_folder is invoked
             play_card_callbacks.run_callbacks(folder, PlayCardState.firstSwipe)
 
+            self._shuffle(random)
             self.play_folder(folder, recursive)
 
     @plugs.tag
