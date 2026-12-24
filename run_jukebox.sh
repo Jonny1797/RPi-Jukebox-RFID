@@ -13,4 +13,5 @@ cd "$PROJECT_ROOT" || { echo "Could not change directory"; exit 1; }
 source .venv/bin/activate || { echo "ERROR: Failed to activate virtual environment for python"; exit 1; }
 
 cd src/jukebox || { echo "Could not change directory"; exit 1; }
-python run_jukebox.py $@
+# Replace this shell, such that systemd sends its stop signal to the Python process only once
+exec python run_jukebox.py "$@"

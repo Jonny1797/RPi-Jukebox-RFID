@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import itertools
 import threading
 import os
 import sys
@@ -44,7 +45,7 @@ class JukeBox:
         logger.info(f"Git state: {self._git_state}")
 
         self.nvm = nv_manager()
-        self._signal_cnt = 0
+        self._signal_counter = itertools.count(1)
         self.rpc_server = None
         jukebox.cfghandler.load_yaml(cfg, configuration_file)
 
@@ -69,13 +70,14 @@ class JukeBox:
         """
         # systemd: By default, a SIGTERM is sent, followed by 90 seconds of waiting followed by a SIGKILL.
         # Pressing Ctrl-C gives SIGINT
-        self._signal_cnt += 1
+        # This handler may itself be interrupted by the next signal: get a number that is unique to this call
+        signal_cnt = next(self._signal_counter)
         timeout: float = 5.0
         time_start = time.time_ns()
-        msg = f"Received signal '{signal.Signals(esignal).name}'. Count = {self._signal_cnt}"
+        msg = f"Received signal '{signal.Signals(esignal).name}'. Count = {signal_cnt}"
         print(msg)
         logger.debug(msg)
-        if self._signal_cnt == 1:
+        if signal_cnt == 1:
             # Put the shutdown procedure into a thread, so we can make a time-out on it
             # Cannot use threading.Timer for the timeout, as sys.exit() must be called from main thread
             t = threading.Thread(target=self.exit_gracefully, args=[esignal, timeout], daemon=True, name="ShutdownThread")
@@ -91,9 +93,9 @@ class JukeBox:
                 sys.exit(1)
             logger.info(f"Shutdown time: {((time.time_ns() - time_start) / 1000000.0):.3f} ms")
             sys.exit(0)
-        elif self._signal_cnt == 2:
+        elif signal_cnt == 2:
             print("Waiting for closing down procedure to complete. Pressing Ctrl-C again will close Jukebox down immediately.")
-        if self._signal_cnt == 3:
+        if signal_cnt == 3:
             sys.exit(1)
 
     def exit_gracefully(self, esignal, timeout):
