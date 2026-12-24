@@ -29,7 +29,10 @@ const SelectecSingle = ({ values: [song_url] }) => {
     getSongList();
   }, [song_url]);
 
-  if (error) {
+  // The lookup returns an empty list if the song was deleted or renamed
+  const songNotFound = !isLoading && song_url && !song;
+
+  if (error || songNotFound) {
     return (
       <Typography>
         {t('cards.controls.actions.play-music.loading-song-error')}
